@@ -1,10 +1,16 @@
-import {StrictMode, Component, ErrorInfo, ReactNode} from 'react';
-import {createRoot} from 'react-dom/client';
+import { StrictMode, Component, ErrorInfo, ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Agentation } from 'agentation';
 import App from './App.tsx';
+import Home from './pages/Home.tsx';
+import CaseFiles from './pages/CaseFiles.tsx';
+import CaseFileDetail from './pages/CaseFileDetail.tsx';
+import AIServices from './pages/AIServices.tsx';
 import './index.css';
 
-class ErrorBoundary extends Component<{children: ReactNode}, {hasError: boolean, error: Error | null}> {
-  constructor(props: {children: ReactNode}) {
+class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error: Error | null }> {
+  constructor(props: { children: ReactNode }) {
     super(props);
     this.state = { hasError: false, error: null };
   }
@@ -14,7 +20,7 @@ class ErrorBoundary extends Component<{children: ReactNode}, {hasError: boolean,
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("Uncaught error:", error, errorInfo);
+    console.error('Uncaught error:', error, errorInfo);
   }
 
   render() {
@@ -35,7 +41,17 @@ class ErrorBoundary extends Component<{children: ReactNode}, {hasError: boolean,
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <App />
+      <BrowserRouter>
+        <Routes>
+          <Route element={<App />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/case-files" element={<CaseFiles />} />
+            <Route path="/case-files/:slug" element={<CaseFileDetail />} />
+            <Route path="/ai-services" element={<AIServices />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
     </ErrorBoundary>
+    {import.meta.env.DEV && <Agentation />}
   </StrictMode>,
 );
